@@ -1,0 +1,29 @@
+name: jusnity-dynamic-client-consent-lab
+
+services:
+  portal:
+    build: ./app
+    # --no-access-log：認可コードを含む URL をコンテナの標準出力に残さない
+    command: ["uvicorn", "portal:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      LAB_ADMIN_SESSION: ${LAB_ADMIN_SESSION:-lab-admin-demo-session}
+      LAB_MEMBER_SESSION: ${LAB_MEMBER_SESSION:-lab-member-demo-session}
+      LAB_SIGNING_KEY: ${LAB_SIGNING_KEY:-lab-demo-signing-key-for-local-exercise-only}
+      # 運用者が確認済みの、連携アプリのリダイレクト先のホスト（カンマ区切り）
+      LAB_REDIRECT_HOSTS: ${LAB_REDIRECT_HOSTS:-assistant.example.invalid,editor.example.invalid}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    ports:
+      - "127.0.0.1:${LAB_PORT:-50300}:8000"
+
+  toolserver:
+    build: ./app
+    command: ["uvicorn", "toolserver:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      LAB_SIGNING_KEY: ${LAB_SIGNING_KEY:-lab-demo-signing-key-for-local-exercise-only}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    ports:
+      - "127.0.0.1:${LAB_TOOLS_PORT:-50301}:8000"
